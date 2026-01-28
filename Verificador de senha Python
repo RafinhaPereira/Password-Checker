@@ -1,0 +1,72 @@
+"""
+Password Strength Checker
+Projeto simples e útil para GitHub: avalia a força de uma senha e sugere melhorias.
+Autor: Rafael Pereira
+
+Atualizado para funcionar em ambientes sem input interativo e com loop até senha forte.
+"""
+
+import re
+
+
+def check_password_strength(password: str) -> dict:
+    score = 0
+    suggestions = []
+
+    if len(password) >= 8:
+        score += 1
+    else:
+        suggestions.append("Use pelo menos 8 caracteres.")
+
+    if re.search(r"[A-Z]", password):
+        score += 1
+    else:
+        suggestions.append("Adicione letras maiúsculas.")
+
+    if re.search(r"[a-z]", password):
+        score += 1
+    else:
+        suggestions.append("Adicione letras minúsculas.")
+
+    if re.search(r"[0-9]", password):
+        score += 1
+    else:
+        suggestions.append("Inclua números.")
+
+    if re.search(r"[^A-Za-z0-9]", password):
+        score += 1
+    else:
+        suggestions.append("Use caracteres especiais (!@#$%).")
+
+    levels = {1: "Muito fraca", 2: "Fraca", 3: "Média", 4: "Boa", 5: "Forte"}
+    strength = levels.get(score, "Muito fraca")
+
+    return {
+        "score": score,
+        "strength": strength,
+        "suggestions": suggestions
+    }
+
+
+if __name__ == "__main__":
+    print("=== Verificador de Força de Senha ===")
+
+    while True:
+        try:
+            password = input("Digite sua senha: ")
+        except OSError:
+            password = "Teste@123"
+            print("Entrada interativa não disponível. Usando senha de teste: Teste@123")
+
+        result = check_password_strength(password)
+
+        print("\nForça da senha: {} (Pontuação: {}/5)".format(result['strength'], result['score']))
+
+        if result['suggestions']:
+            print("Sugestões para melhorar:")
+            for s in result['suggestions']:
+                print("- {}".format(s))
+            print("\nTente novamente até criar uma senha forte.\n")
+        else:
+            print("\nSenha criada com sucesso! Senha forte confirmada. 🔐")
+            break
